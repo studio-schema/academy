@@ -1,0 +1,106 @@
+## Welcome — what this course will teach you
+
+This course is not a list of prompts. It teaches you a *system* — a working relationship between you and Claude Code that makes the difference between "AI helped me debug a function" and "AI is on my team."
+
+The system has four layers: **dialogue, tools, memory, and rituals.** Every module that follows lives inside one of these four. Once you can name the layer a problem belongs to, you stop guessing how to solve it.
+
+<Callout kind="tip" title="Why a 'system' and not 'prompts'">
+A great prompt is throwaway. A great system compounds. The studio you build with Claude on day 90 looks nothing like the prompts you wrote on day 1, but the *system* — the dialogue style, the tools you keep, the memory you save, the rituals you run — is the same.
+</Callout>
+
+## The mental shift: from assistant to teammate
+
+Most people start by treating Claude like a smart text box: paste a question, copy an answer. That gets you 30% of the value. The other 70% comes from treating Claude like a teammate — someone who can plan with you, read with you, ship with you, and remember what mattered.
+
+The whole rest of this course is about that 70%.
+
+<Steps>
+  <Step n="1" title="Plan before you write.">
+    Open Plan mode. State the goal. Let Claude push back. *Especially* let Claude push back. The cost of a bad plan caught in 30 seconds is nothing; the cost of the same bad plan caught after a 90-minute build is your afternoon.
+  </Step>
+  <Step n="2" title="Read before you edit.">
+    Every confident edit starts with a careful read. Claude has tools — `Read`, `Glob`, `Grep` — designed exactly to lower that read cost. Use them aggressively before any meaningful change.
+  </Step>
+  <Step n="3" title="Save what matters.">
+    Memory is durable; context is not. When you learn something about a project (a non-obvious gotcha, a stylistic preference, a key file path), save it. We'll show you exactly how in Module 5.
+  </Step>
+  <Step n="4" title="Run rituals.">
+    "dev / dev-new / dev-done" is one such ritual. So is `/commit-push-pr`. So is `/review`. Rituals are taste, automated. We build them in Modules 2 and 12.
+  </Step>
+</Steps>
+
+## A first taste — the kickoff prompt
+
+Here's the prompt I open every non-trivial Claude session with. Copy it, change one word, and the rest of this course will land harder.
+
+<Prompt title="Plan-mode kickoff" topic="planning">
+{`I'm going to {goal}. Enter Plan mode.
+
+Phase 1 — Initial Understanding
+  Launch up to 3 Explore agents in parallel to map the relevant code.
+
+Phase 2 — Design
+  A Plan agent to design the approach. Push back on my framing if it's wrong.
+
+Phase 3 — Review
+  AskUserQuestion if there's still ambiguity I should resolve before locking.
+
+Phase 4 — Final Plan
+  Write the plan file. Include scope IN, scope OUT, files to touch, and verification steps.
+
+Phase 5 — ExitPlanMode
+  Wait for my approval before executing.`}
+</Prompt>
+
+<Callout kind="build" title="Try it now">
+Spin up any project. Open Claude Code. Paste the prompt above with a small goal — for example, *"add a dark-mode toggle to my marketing site."* Watch how the conversation changes when you set the system *before* asking the question.
+</Callout>
+
+## What good co-working actually looks like
+
+When co-working works, there's a rhythm. You speak, Claude reads. Claude proposes, you accept or push back. Claude writes, you review the diff (Claude often catches its own mistakes here). Claude ships, the hooks run, the tests run, the PR opens. None of that requires you to micromanage.
+
+Here's the smallest possible terminal session that puts the rhythm on display:
+
+<TerminalDemo title="A 90-second session, end-to-end">
+{`$ dev                                       # pick a project, launch Claude
+> /loop 5m  /commit-push-pr                  # auto-commit small wins
+> Plan-mode prompt above                     # set the system
+... (Claude reads, plans, asks one question)
+> Approve plan
+... (Claude executes, runs tests)
+> /review                                    # second-mind pass
+> /commit-push-pr                            # ship`}
+</TerminalDemo>
+
+You don't have to memorize that yet. By Module 12 you'll write your own version of it. The point right now is the *shape*: small rituals, named, repeated.
+
+## How this course is structured
+
+Three tracks, twenty-six modules, ~140 lessons. Free students see Module 1 of every track. Premium unlocks the rest.
+
+- **Track 01 — Co-Working with Claude Code.** The flagship. Twelve modules from setup to shipping rituals.
+- **Track 02 — Designing with Claude.** A taste system. Tokens, motion, anti-generic discipline, Code Connect.
+- **Track 03 — Studio Operating System.** The agency stack. SEO, Shopify, client portals, intake-to-retain.
+
+You can take them in any order. Most people start with Track 01 Module 1 and let the curriculum carry them.
+
+<Quiz
+  question="Which of these is the right *first* move when you sit down to a new task with Claude?"
+  options={[
+    "Paste the task description and ask Claude to start coding.",
+    "Open Plan mode, state the goal, and let Claude push back before any edit happens.",
+    "Read the entire codebase first, then ask Claude.",
+    "Hand Claude a list of files it must not change."
+  ]}
+  answer={1}
+  explanation="Plan mode is a peer review you get for free. The 30 seconds of pushback up front pays for itself many times over compared to ripping out a half-built feature later."
+/>
+
+## What's next
+
+Module 2 — Setup — installs the toolchain (Ghostty, Zellij, Worktrees) and walks you through the *dev / dev-new / dev-done* loop. From there, every module either deepens dialogue, adds tools, persists memory, or adds rituals.
+
+The first job is showing up. The second is doing this once. By the end of Module 2 you'll have a working studio-grade setup. By Module 12 you'll have a shipping rhythm that doesn't depend on you remembering the system — because the system is in the hooks.
+
+See you there.

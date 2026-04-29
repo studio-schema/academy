@@ -1,0 +1,112 @@
+## Why tokens (and not Figma styles)
+
+Most designers learn color and type as *named choices*: "primary blue," "heading-large." That works for one design, in one tool. It falls apart the moment you have multiple surfaces (web, iOS, marketing site, dashboard, dark mode) and multiple people touching them.
+
+Tokens fix this by separating two things that should never be coupled: **the value** (the actual color, size, weight) and **the role it plays** (background, foreground, accent, ink, paper). When you get this separation right, every downstream surface is reskinnable. When you don't, every redesign is a refactor.
+
+<Callout kind="tip">
+A good rule: if you would have to do find-and-replace on hex codes to ship a redesign, you don't have a token system — you have a design with hex codes in it.
+</Callout>
+
+## Two kinds of tokens, in order
+
+There are exactly two kinds of tokens you need on day one. Both matter.
+
+<Steps>
+  <Step n="1" title="Reference tokens — the raw values.">
+    Your real colors, font sizes, spacing units. These are the palette. They have no opinion about *how* they're used. Examples: `oklch(0.55 0.08 155)`, `1.125rem`, `Fraunces`. Pick them once, change them rarely.
+  </Step>
+  <Step n="2" title="System tokens — the roles.">
+    What each value *means* in your design. `--color-background`, `--color-foreground`, `--color-brand`, `--color-muted`. These point at reference tokens. When you reskin, *only system tokens move* — the references stay put.
+  </Step>
+</Steps>
+
+This is the rule that makes dark mode trivial: dark mode just remaps system tokens to different references. You touch one file. Nothing else changes.
+
+## OKLCH: the only color space that respects you
+
+Hex is for legacy. RGB is for hardware. OKLCH is for humans. It separates *lightness*, *chroma* (saturation), and *hue* — the three things you actually adjust when you design. Bumping `oklch(0.55 0.08 155)` to `oklch(0.65 0.06 155)` gives you a perceptually lighter, slightly less saturated version of the same hue. That sentence makes no sense in hex.
+
+Studio Schema's brand color is `oklch(0.55 0.08 155)` — a muted sage. Here's the full base ladder we use across the studio:
+
+```css
+@theme {
+  --color-brand:        oklch(0.55 0.08 155);
+  --color-brand-light:  oklch(0.65 0.06 155);
+  --color-brand-dark:   oklch(0.40 0.10 155);
+
+  --color-cream:        oklch(0.96 0.01 155);
+  --color-charcoal:     oklch(0.22 0.02 155);
+
+  --color-background:   oklch(0.96 0.01 155);
+  --color-foreground:   oklch(0.22 0.02 155);
+  --color-muted:        oklch(0.92 0.01 150);
+  --color-accent:       oklch(0.55 0.08 155);
+}
+```
+
+The reference tokens live at the top. The system tokens (`background`, `foreground`, `muted`, `accent`) point at the references. When you toggle dark mode, only the system tokens change.
+
+<Callout kind="warn" title="Don't import a 12-shade ramp">
+You don't need a 50/100/200/300/400/500/600/700/800/900 ramp on day one. You need brand, brand-light, brand-dark, paper, ink. That's it. Every additional shade you reach for is a chance to use it inconsistently.
+</Callout>
+
+## Type and space follow the same logic
+
+Same idea, different axis. Don't reach for `text-2xl` or `mt-7` directly inside a feature. Define system tokens for *type roles* (`--text-display`, `--text-body`, `--text-caption`) and *spacing roles* (`--spacing-section`, `--spacing-card-pad`). Then your features compose tokens, not raw numbers.
+
+The surface bonus: when a designer wants to "make headers a touch bigger," it's one variable. Not a sweep through every page.
+
+## Build it: the smallest viable token file
+
+Here's the entire token file for a brand-new project. It works. It scales. It dark-modes for free.
+
+<Prompt title="Drop-in Tailwind v4 base.css" topic="design">
+{`@import "tailwindcss";
+
+@theme {
+  /* References */
+  --color-brand: oklch(0.55 0.08 155);
+  --color-brand-light: oklch(0.65 0.06 155);
+  --color-brand-dark: oklch(0.40 0.10 155);
+  --color-cream: oklch(0.96 0.01 155);
+  --color-charcoal: oklch(0.22 0.02 155);
+
+  /* Roles */
+  --color-background: oklch(0.96 0.01 155);
+  --color-foreground: oklch(0.22 0.02 155);
+  --color-muted: oklch(0.92 0.01 150);
+  --color-accent: oklch(0.55 0.08 155);
+
+  --text-display: 4.5rem;
+  --text-h1: 3.5rem;
+  --text-body: 1rem;
+
+  --spacing-section: 8rem;
+  --radius-md: 0.5rem;
+}
+
+.dark {
+  --color-background: oklch(0.15 0.01 155);
+  --color-foreground: oklch(0.92 0.01 150);
+  --color-muted: oklch(0.22 0.02 155);
+}`}
+</Prompt>
+
+That's the system. That's the whole system. Everything else in this track is taste, not architecture.
+
+<Quiz
+  question="What's the difference between a *reference* token and a *system* token?"
+  options={[
+    "Reference tokens are public, system tokens are private.",
+    "Reference tokens hold raw values; system tokens point at references and describe a role.",
+    "Reference tokens are for fonts, system tokens are for colors.",
+    "There is no difference; the names are interchangeable."
+  ]}
+  answer={1}
+  explanation="The split is the whole point. References hold values, system tokens hold meaning. Without that split, dark mode and reskins become refactors."
+/>
+
+## What's next
+
+Module 2 walks you through the `frontend-design` skill — the rule-set that prevents AI-generic design — and shows how to apply it to an audit of one of your own pages.

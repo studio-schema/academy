@@ -1,0 +1,116 @@
+## Monorepo with Turborepo — why a studio runs one repo
+
+You can pick almost any stack and ship a studio. What you can't pick around is the topology. A studio that splits its marketing site, its CRM, its client portal, and its AI tools into four separate repos is a studio that pays a tax on every shared change. Brand updates, type changes, auth flow updates — all of it duplicated four times.
+
+A monorepo is the simplest way out. One install, one type system, one set of conventions, four apps that share everything.
+
+This module walks you through the *exact* structure used at Studio Schema today. You're going to copy it.
+
+## The shape
+
+<MCPDiagram
+  server="apps + packages"
+  tools={[
+    { name: "apps/web", desc: "Public marketing site. Lenis + GSAP. Static/ISR." },
+    { name: "apps/portal", desc: "Client portal. Clerk + Supabase + Stripe." },
+    { name: "apps/crm", desc: "Internal CRM, lead management." },
+    { name: "apps/studio", desc: "AI content studio (Anthropic Agent SDK)." },
+    { name: "@studio/config", desc: "Tailwind base.css, ESLint, TS config." },
+    { name: "@studio/types", desc: "Shared TS interfaces — Project, Task, Lead..." },
+    { name: "@studio/database", desc: "Supabase client factory, RLS-aware." },
+    { name: "@studio/auth", desc: "Clerk middleware, role utilities." },
+    { name: "@studio/ui", desc: "shadcn/ui registry — shared components." }
+  ]}
+/>
+
+Apps are *consumers*; packages are the *foundation*. Every app imports from packages. No app imports from another app. Ever.
+
+<Callout kind="tip" title="One rule, ruthlessly enforced">
+If two apps need the same code, the code lives in a package. Not "I'll factor it out later." Now. The cost of duplication compounds; the cost of an extra package is one PR.
+</Callout>
+
+## Spinning it up — the three commands
+
+<Steps>
+  <Step n="1" title="Create the monorepo.">
+    `pnpm create turbo@latest` — pick the basic starter. Delete the example apps. You'll add your own.
+  </Step>
+  <Step n="2" title="Add your first app.">
+    `cd apps && pnpm create next-app@latest web --ts --tailwind --app --turbo`. Update its `package.json` to consume `@your-studio/config`.
+  </Step>
+  <Step n="3" title="Add your shared config package.">
+    `mkdir -p packages/config/tailwind && touch packages/config/tailwind/base.css`. Drop the token file from the previous track in there. Every app imports it.
+  </Step>
+</Steps>
+
+That's the entire bootstrap. Every additional app — portal, crm, studio — repeats step 2.
+
+## The shared `package.json` discipline
+
+The number-one mistake people make in monorepos is hoisting too much, too soon. The right defaults:
+
+- **Each app has its own `package.json`.** It declares only its own runtime deps.
+- **Shared packages are workspace deps**: `"@studio/database": "workspace:*"`.
+- **Dev tooling lives at the root**: ESLint, Prettier, Turbo, TypeScript.
+- **Locked versions**: `pnpm-lock.yaml` lives at the root only. No nested locks.
+
+Here's how the portal app's `package.json` actually looks at Studio Schema:
+
+```json
+{
+  "name": "portal",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7",
+    "@studio-schema/database": "workspace:*",
+    "@studio-schema/types": "workspace:*",
+    "next": "^16",
+    "react": "^19",
+    "stripe": "^21"
+  }
+}
+```
+
+Notice what's *not* in there: Tailwind, ESLint, TypeScript. All at the root. The portal cares about Clerk and Stripe; it doesn't care about the toolchain.
+
+## Running it
+
+Turbo's superpower is task orchestration with caching. You define *what* you want to do once, and it figures out the order plus what to cache.
+
+<TerminalDemo title="The four commands you'll use 99% of the time">
+{`$ pnpm dev               # boots all apps in parallel (web:3000, crm:3001, portal:3002, studio:3003)
+$ pnpm dev --filter=portal   # boots one app
+$ pnpm build             # builds everything; cached if nothing changed
+$ pnpm typecheck         # tsc --noEmit across every package`}
+</TerminalDemo>
+
+Turbo's cache is the difference between "let me wait six minutes for CI" and "CI is done, you can merge." Treat it as part of the system.
+
+<Callout kind="build" title="Make this real">
+Stop reading. Open a terminal. Run `pnpm create turbo@latest`. Add a single Next app. Add a single shared package. Import the package from the app. That whole loop is fifteen minutes — and it's the foundation for everything in Track 03.
+</Callout>
+
+## When *not* to monorepo
+
+A monorepo is the right answer for a studio shipping multiple long-lived apps that share a brand, an auth model, a database schema, or a design system. It is the *wrong* answer for a single one-off marketing site, or for two products that genuinely have nothing in common.
+
+If you're a one-person studio shipping one product right now, ship a single Next app. The monorepo lift comes when the second app appears. You'll know.
+
+<Quiz
+  question="What's the cleanest test for whether two apps belong in the same monorepo?"
+  options={[
+    "They use the same programming language.",
+    "They share at least one of: brand, auth model, database schema, or design system.",
+    "They are deployed to the same provider.",
+    "They have the same client."
+  ]}
+  answer={1}
+  explanation="Languages and hosting are coincidences. What matters is shared *substrate*. If brand, auth, schema, or tokens overlap, the monorepo pays for itself. If they don't, you'll fight the structure."
+/>
+
+## What's next
+
+Module 2 wires Clerk into a fresh portal app — multi-tenant org auth, role-scoped routes, and the middleware pattern Studio Schema uses across every gated surface.
