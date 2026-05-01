@@ -1,10 +1,45 @@
 import type { CarouselTemplateId } from "./templates";
 
+/**
+ * Magazine-template slide kinds. Each maps to a layout primitive in the
+ * carousel route renderer (src/app/api/carousel/[slug]/[idx]/route.tsx).
+ *
+ *   cover       — kicker top-left, asterisk top-right, MASSIVE serif headline bottom-left, sub-line under
+ *   grid        — 2-up or 4-up rounded cards, each with a numbered chip + body
+ *   screenshot  — full-bleed embedded PNG with rounded corners + thin sage border, optional caption
+ *   code        — dark surface, JetBrains Mono body, sage `$ ` prompts
+ *   highlight   — single huge serif line, optional sage highlighter underline on key words
+ *   takeaway    — dark surface, single bold line, no body
+ *   cta         — dark surface, single CTA pill + handle
+ */
+export type SlideKind =
+  | "cover"
+  | "grid"
+  | "screenshot"
+  | "code"
+  | "highlight"
+  | "takeaway"
+  | "cta";
+
 export interface SlideContent {
+  /** Legacy template id — kept for backwards compatibility with older carousels. */
   layout: CarouselTemplateId;
+  /** New magazine-template layout primitive. If absent, route falls back to legacy rendering. */
+  kind?: SlideKind;
   kicker?: string;
   heading: string;
+  /** Sub-line under the headline (cover, takeaway). */
+  subhead?: string;
+  /** Body paragraph. */
   body?: string;
+  /** Bullet list (used by `grid`). */
+  bullets?: string[];
+  /** Word(s) inside `heading` to wrap with a sage highlighter underline. Case-sensitive substring match. */
+  highlight?: string;
+  /** Path under public/shots/, e.g. "desktop/ghostty-2x2.png" — for `screenshot` kind. */
+  screenshot?: string;
+  /** Caption shown under a screenshot. */
+  caption?: string;
   index?: number;
   total?: number;
   hue?: string;
@@ -69,6 +104,121 @@ const carousels: Record<string, CarouselSpec> = {
         kicker: "Save · share · follow",
         heading: "Studio Schema Academy.",
         body: "Co-working with Claude. studioschema.studio/academy",
+      },
+    ],
+  },
+  "step-zero-claude-code": {
+    slug: "step-zero-claude-code",
+    title: "Step 0 — before your first Claude Code prompt",
+    layout: "case-study-narrative",
+    hue: "#F5EFE3",
+    slides: [
+      // 1 — COVER (the hook)
+      {
+        layout: "case-study-narrative",
+        kind: "cover",
+        kicker: "Claude Code · Step 0",
+        heading: "Most people open Claude Code and start prompting.",
+        highlight: "and start prompting.",
+        subhead: "That's where it goes wrong.",
+      },
+      // 2 — AGITATE (highlight)
+      {
+        layout: "case-study-narrative",
+        kind: "highlight",
+        kicker: "What most people do",
+        heading: "Open Claude. Type a request. Get something mid. Try again.",
+        subhead: "Two hours later the file is a mess and you don't know which prompt broke it.",
+      },
+      // 3 — PROMISE (grid — the four moves)
+      {
+        layout: "case-study-narrative",
+        kind: "grid",
+        kicker: "Step 0",
+        heading: "Four moves. Twenty minutes. Once per project, never again.",
+        highlight: "Twenty minutes.",
+        subhead: "Most of what you call \"AI being bad at coding\" is missing setup.",
+        bullets: [
+          "Shell — the dev / dev-new / dev-done loop",
+          "Settings — allow your real tools, kill the prompts",
+          "Memory — six lines in CLAUDE.md at the project root",
+          "Plan — type /plan before any non-trivial task",
+        ],
+      },
+      // 4 — STEP 1: SHELL (screenshot of real Ghostty + Zellij)
+      {
+        layout: "case-study-narrative",
+        kind: "screenshot",
+        kicker: "01 · Shell",
+        heading: "Three commands replace 80% of the friction.",
+        screenshot: "desktop/01-shell.png",
+        caption: "Ghostty + Zellij + git worktrees. dev / dev-new / dev-done.",
+      },
+      // 5 — STEP 2: SETTINGS (code block — real settings.json fragment)
+      {
+        layout: "case-study-narrative",
+        kind: "code",
+        kicker: "02 · Settings",
+        heading: "Skip the permission whack-a-mole.",
+        body:
+          `{
+  "allowedTools": ["Read", "Edit", "Write", "Bash"],
+  "allowedBashCommands": ["pnpm *", "git *", "ls", "cat"]
+}`,
+        subhead: "One settings.json saves you 40 prompts a week.",
+      },
+      // 6 — STEP 3: CLAUDE.MD (code block — real CLAUDE.md fragment)
+      {
+        layout: "case-study-narrative",
+        kind: "code",
+        kicker: "03 · CLAUDE.md",
+        heading: "Memory beats context. Write down what matters once.",
+        body: `# studio-schema-academy
+
+Stack: Next 16, Tailwind v4, Clerk, Supabase.
+Brand: sage oklch tokens. Instrument Serif + Satoshi.
+Style: token-first. Never raw hex.
+Rule: plan before writing. Read before editing.`,
+        subhead: "Six lines at the project root. Claude reads them every session.",
+      },
+      // 7 — STEP 4: PLAN MODE (code block — plan-mode prompt)
+      {
+        layout: "case-study-narrative",
+        kind: "code",
+        kicker: "04 · Plan mode",
+        heading: "Type /plan before you type anything else.",
+        body: `$ /plan add stripe billing to the portal
+  Phase 1  3 Explore agents map the routes
+  Phase 2  Plan agent designs the migration
+  Phase 3  AskUserQuestion · 4 decisions
+  Phase 4  write plan file
+  Phase 5  ExitPlanMode → approve`,
+        subhead: "Plan mode is a peer review you get for free. Use it on every non-trivial task.",
+      },
+      // 8 — TAKEAWAY (dark surface)
+      {
+        layout: "case-study-narrative",
+        kind: "takeaway",
+        kicker: "The loop",
+        heading: "Shell. Settings. Memory. Plan.",
+        subhead: "Run those four moves once per project. The output goes from AI-mid to studio-grade without changing the model.",
+      },
+      // 9 — ACADEMY UPSELL (cta on cream)
+      {
+        layout: "case-study-narrative",
+        kind: "highlight",
+        kicker: "This is how Module 1 opens.",
+        heading: "Studio Schema Academy.",
+        highlight: "Studio Schema Academy.",
+        subhead: "Three tracks. 26 modules. ~140 lessons. Module 1 of every track is free, no card.\n\nstudioschema.studio/academy",
+      },
+      // 10 — SOFTWARE UPSELL (dark cta)
+      {
+        layout: "case-study-narrative",
+        kind: "cta",
+        kicker: "Or have the studio set it up.",
+        heading: "Studio Schema Software.",
+        subhead: "Our system. Your team. One week.\n\nstudioschema.studio/software",
       },
     ],
   },
